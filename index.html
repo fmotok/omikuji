@@ -1,0 +1,1025 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>2027年 カウントダウン＆初詣おみくじ</title>
+  <style>
+    :root {
+      --bg-night-top: #0c1324;
+      --bg-night-mid: #162138;
+      --bg-night-bot: #1f1b2e;
+      --washi: #faf6ed;
+      --washi-deep: #f2ead9;
+      --ink: #231f1b;
+      --ink-muted: #655b50;
+      --vermilion: #b92b27;
+      --vermilion-dark: #8f1d1a;
+      --vermilion-soft: #d9463b;
+      --gold: #c8a252;
+      --gold-light: #e7cf8e;
+      --gold-dark: #8c6a27;
+      --pine: #2d5a43;
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --shadow-card: 0 20px 50px rgba(4, 7, 16, 0.45), 0 4px 12px rgba(4, 7, 16, 0.25);
+      --font-serif: "Hiragino Mincho ProN", "Yu Mincho", "YuMincho", "Noto Serif JP", "MS PMincho", Georgia, serif;
+      --font-sans: "Hiragino Kaku Gothic ProN", "Yu Gothic", "YuGothic", "Meiryo", system-ui, -apple-system, sans-serif;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      min-height: 100svh;
+      font-family: var(--font-sans);
+      color: var(--washi);
+      background:
+        radial-gradient(circle at 50% 0%, rgba(200, 162, 82, 0.16) 0%, transparent 52%),
+        radial-gradient(circle at 85% 85%, rgba(185, 43, 39, 0.14) 0%, transparent 45%),
+        linear-gradient(170deg, var(--bg-night-top) 0%, var(--bg-night-mid) 52%, var(--bg-night-bot) 100%);
+      background-attachment: fixed;
+      line-height: 1.7;
+      overflow-x: hidden;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: clamp(18px, 4vw, 36px) clamp(14px, 4vw, 24px) 48px;
+    }
+
+    /* 和柄（青海波）の繊細な背景レイヤー */
+    .pattern-bg {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.085;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='48' viewBox='0 0 80 48'%3E%3Cg fill='none' stroke='%23e7cf8e' stroke-width='1'%3E%3Ccircle cx='40' cy='48' r='36'/%3E%3Ccircle cx='40' cy='48' r='28'/%3E%3Ccircle cx='40' cy='48' r='20'/%3E%3Ccircle cx='40' cy='48' r='12'/%3E%3Ccircle cx='0' cy='24' r='36'/%3E%3Ccircle cx='0' cy='24' r='28'/%3E%3Ccircle cx='0' cy='24' r='20'/%3E%3Ccircle cx='0' cy='24' r='12'/%3E%3Ccircle cx='80' cy='24' r='36'/%3E%3Ccircle cx='80' cy='24' r='28'/%3E%3Ccircle cx='80' cy='24' r='20'/%3E%3Ccircle cx='80' cy='24' r='12'/%3E%3C/g%3E%3C/svg%3E");
+      background-size: 80px 48px;
+    }
+
+    /* 金箔・雪片パーティクル */
+    #particles {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 540px;
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+
+    /* ヘッダー */
+    .hero {
+      text-align: center;
+      padding: 8px 4px 4px;
+    }
+
+    .crest {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 10px;
+      color: var(--gold-light);
+      font-family: var(--font-serif);
+      font-size: 0.82rem;
+      letter-spacing: 0.28em;
+    }
+
+    .crest::before,
+    .crest::after {
+      content: "";
+      width: 28px;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--gold-light), transparent);
+    }
+
+    .hero h1 {
+      font-family: var(--font-serif);
+      font-size: clamp(1.55rem, 5.8vw, 2.15rem);
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      line-height: 1.35;
+      color: #fffaf0;
+      text-shadow: 0 2px 18px rgba(200, 162, 82, 0.28);
+    }
+
+    .hero-sub {
+      margin-top: 6px;
+      font-size: 0.85rem;
+      color: rgba(250, 246, 237, 0.72);
+      letter-spacing: 0.12em;
+    }
+
+    /* 和モダンカード共通 */
+    .card {
+      position: relative;
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card);
+      overflow: hidden;
+    }
+
+    /* カウントダウンカード（漆黒・藍×金） */
+    .countdown-card {
+      background: linear-gradient(155deg, rgba(24, 34, 58, 0.92), rgba(14, 20, 36, 0.96));
+      border: 1px solid rgba(231, 207, 142, 0.34);
+      padding: clamp(20px, 5vw, 28px) clamp(16px, 4.5vw, 26px);
+      text-align: center;
+      backdrop-filter: blur(8px);
+    }
+
+    .countdown-card::before {
+      content: "";
+      position: absolute;
+      inset: 6px;
+      border: 1px solid rgba(231, 207, 142, 0.15);
+      border-radius: calc(var(--radius-lg) - 5px);
+      pointer-events: none;
+    }
+
+    .section-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-serif);
+      font-size: 0.82rem;
+      letter-spacing: 0.2em;
+      color: var(--gold-light);
+      margin-bottom: 14px;
+    }
+
+    .section-kicker .dot {
+      width: 5px;
+      height: 5px;
+      transform: rotate(45deg);
+      background: var(--gold);
+    }
+
+    .timer-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: clamp(8px, 2.5vw, 12px);
+      margin: 4px 0 16px;
+    }
+
+    .timer-unit {
+      background: linear-gradient(180deg, rgba(255, 250, 240, 0.08) 0%, rgba(255, 250, 240, 0.03) 100%);
+      border: 1px solid rgba(231, 207, 142, 0.24);
+      border-radius: var(--radius-md);
+      padding: clamp(10px, 3vw, 14px) 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    .timer-num {
+      font-family: var(--font-serif);
+      font-size: clamp(1.65rem, 7vw, 2.45rem);
+      font-weight: 700;
+      line-height: 1.1;
+      color: #fffaf0;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.04em;
+      text-shadow: 0 0 16px rgba(231, 207, 142, 0.25);
+    }
+
+    .timer-label {
+      margin-top: 5px;
+      font-size: clamp(0.68rem, 2.4vw, 0.78rem);
+      letter-spacing: 0.14em;
+      color: var(--gold-light);
+    }
+
+    .now-clock {
+      font-size: 0.78rem;
+      color: rgba(250, 246, 237, 0.65);
+      letter-spacing: 0.08em;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* 新年到達メッセージ */
+    .newyear-banner {
+      display: none;
+      padding: 12px 6px 6px;
+      animation: fadeUp 0.8s ease both;
+    }
+
+    .newyear-banner.is-active {
+      display: block;
+    }
+
+    .newyear-stamp {
+      display: inline-block;
+      padding: 4px 14px;
+      border: 1.5px solid var(--gold-light);
+      color: var(--gold-light);
+      font-family: var(--font-serif);
+      font-size: 0.8rem;
+      letter-spacing: 0.25em;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    .newyear-title {
+      font-family: var(--font-serif);
+      font-size: clamp(1.5rem, 6vw, 2.05rem);
+      letter-spacing: 0.18em;
+      color: #fff7e2;
+      text-shadow: 0 0 22px rgba(231, 207, 142, 0.45);
+    }
+
+    .newyear-msg {
+      margin-top: 8px;
+      font-size: 0.9rem;
+      color: rgba(250, 246, 237, 0.86);
+    }
+
+    /* 水引区切り装飾 */
+    .mizuhiki-divider {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: -4px 0;
+      opacity: 0.92;
+    }
+
+    /* おみくじカード（和紙×朱×金） */
+    .omikuji-card {
+      background:
+        radial-gradient(circle at 18% 12%, rgba(200, 162, 82, 0.12), transparent 45%),
+        radial-gradient(circle at 85% 90%, rgba(185, 43, 39, 0.08), transparent 45%),
+        linear-gradient(180deg, var(--washi) 0%, var(--washi-deep) 100%);
+      color: var(--ink);
+      border: 1px solid rgba(200, 162, 82, 0.65);
+      padding: clamp(22px, 5vw, 32px) clamp(18px, 5vw, 28px);
+      text-align: center;
+    }
+
+    /* 四隅の和風装飾枠 */
+    .omikuji-card::before {
+      content: "";
+      position: absolute;
+      inset: 8px;
+      border: 1px solid rgba(200, 162, 82, 0.42);
+      border-radius: calc(var(--radius-lg) - 6px);
+      pointer-events: none;
+    }
+
+    .omikuji-header {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 18px;
+    }
+
+    .hanko {
+      width: 34px;
+      height: 34px;
+      border: 2px solid var(--vermilion);
+      border-radius: 5px;
+      color: var(--vermilion);
+      font-family: var(--font-serif);
+      font-weight: 700;
+      font-size: 0.85rem;
+      line-height: 1.05;
+      display: grid;
+      place-items: center;
+      letter-spacing: 0.04em;
+      transform: rotate(-4deg);
+      opacity: 0.88;
+      margin-bottom: 4px;
+      user-select: none;
+    }
+
+    .omikuji-title {
+      font-family: var(--font-serif);
+      font-size: clamp(1.25rem, 4.8vw, 1.5rem);
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      color: var(--ink);
+    }
+
+    .omikuji-lead {
+      font-size: 0.86rem;
+      color: var(--ink-muted);
+    }
+
+    /* おみくじ筒のビジュアルエリア */
+    .shaker-stage {
+      position: relative;
+      min-height: 132px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      margin: 6px 0 18px;
+    }
+
+    .omikuji-box-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      transition: opacity 0.3s ease, transform 0.3s ease;
+    }
+
+    .omikuji-box-svg {
+      width: 82px;
+      height: 108px;
+      filter: drop-shadow(0 8px 14px rgba(35, 31, 27, 0.18));
+      transform-origin: 50% 65%;
+    }
+
+    .omikuji-box-wrap.is-shaking .omikuji-box-svg {
+      animation: shakeBox 0.65s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+    }
+
+    .stage-hint {
+      font-size: 0.8rem;
+      color: var(--ink-muted);
+      letter-spacing: 0.08em;
+    }
+
+    /* 結果のおみくじ箋 */
+    .result-slip {
+      display: none;
+      width: 100%;
+      background: #fffdf8;
+      border: 1.5px solid rgba(185, 43, 39, 0.32);
+      border-radius: var(--radius-md);
+      padding: clamp(20px, 5vw, 26px) clamp(16px, 4.5vw, 24px);
+      position: relative;
+      box-shadow: 0 10px 26px rgba(35, 31, 27, 0.08);
+      text-align: center;
+    }
+
+    .result-slip.is-visible {
+      display: block;
+      animation: revealSlip 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .result-slip::before {
+      content: "";
+      position: absolute;
+      inset: 5px;
+      border: 1px solid rgba(200, 162, 82, 0.4);
+      border-radius: calc(var(--radius-md) - 4px);
+      pointer-events: none;
+    }
+
+    .slip-label {
+      font-family: var(--font-serif);
+      font-size: 0.78rem;
+      letter-spacing: 0.24em;
+      color: var(--gold-dark);
+      margin-bottom: 8px;
+    }
+
+    .fortune-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      padding: 6px 26px;
+      margin: 2px 0 14px;
+    }
+
+    .fortune-text {
+      font-family: var(--font-serif);
+      font-size: clamp(2.4rem, 10vw, 3.2rem);
+      font-weight: 700;
+      letter-spacing: 0.22em;
+      padding-left: 0.22em;
+      line-height: 1.15;
+      color: var(--vermilion);
+    }
+
+    /* 運勢ごとのアクセントカラー */
+    .result-slip[data-rank="daikichi"] .fortune-text {
+      color: #b92b27;
+      text-shadow: 0 2px 14px rgba(200, 162, 82, 0.42);
+    }
+    .result-slip[data-rank="chukichi"] .fortune-text {
+      color: #c24b28;
+    }
+    .result-slip[data-rank="kichi"] .fortune-text {
+      color: #9e6b20;
+    }
+    .result-slip[data-rank="shokichi"] .fortune-text {
+      color: #2d5a43;
+    }
+    .result-slip[data-rank="suekichi"] .fortune-text {
+      color: #3c4f76;
+    }
+
+    .slip-rule {
+      width: 64px;
+      height: 2px;
+      margin: 0 auto 14px;
+      background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    }
+
+    .fortune-message {
+      font-family: var(--font-serif);
+      font-size: clamp(0.98rem, 3.6vw, 1.08rem);
+      line-height: 1.85;
+      color: var(--ink);
+      max-width: 34ch;
+      margin: 0 auto;
+    }
+
+    .fortune-meta {
+      margin-top: 16px;
+      padding-top: 12px;
+      border-top: 1px dashed rgba(200, 162, 82, 0.45);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px 16px;
+      font-size: 0.8rem;
+      color: var(--ink-muted);
+    }
+
+    .fortune-meta strong {
+      color: var(--ink);
+      font-weight: 600;
+      margin-left: 4px;
+    }
+
+    /* アクションボタン */
+    .draw-btn {
+      width: 100%;
+      max-width: 280px;
+      min-height: 54px;
+      border: 1px solid rgba(231, 207, 142, 0.65);
+      border-radius: 999px;
+      background: linear-gradient(180deg, var(--vermilion-soft) 0%, var(--vermilion) 45%, var(--vermilion-dark) 100%);
+      color: #fffaf0;
+      font-family: var(--font-serif);
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      padding: 12px 28px;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(143, 29, 26, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+      transition: transform 0.18s ease, box-shadow 0.18s ease, filter 0.18s ease;
+      -webkit-tap-highlight-color: transparent;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .draw-btn:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 24px rgba(143, 29, 26, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.34);
+      filter: brightness(1.04);
+    }
+
+    .draw-btn:active:not(:disabled) {
+      transform: translateY(1px) scale(0.99);
+    }
+
+    .draw-btn:focus-visible {
+      outline: 3px solid var(--gold);
+      outline-offset: 3px;
+    }
+
+    .draw-btn:disabled {
+      opacity: 0.72;
+      cursor: wait;
+    }
+
+    .draw-count {
+      margin-top: 10px;
+      font-size: 0.76rem;
+      color: var(--ink-muted);
+      min-height: 1.2em;
+    }
+
+    .footer {
+      text-align: center;
+      font-family: var(--font-serif);
+      font-size: 0.76rem;
+      letter-spacing: 0.14em;
+      color: rgba(250, 246, 237, 0.52);
+      padding-top: 4px;
+    }
+
+    @keyframes shakeBox {
+      0%   { transform: rotate(0deg) translateY(0); }
+      15%  { transform: rotate(-14deg) translateY(-6px); }
+      30%  { transform: rotate(15deg) translateY(4px); }
+      45%  { transform: rotate(-16deg) translateY(-8px); }
+      60%  { transform: rotate(14deg) translateY(4px); }
+      75%  { transform: rotate(-10deg) translateY(-5px); }
+      90%  { transform: rotate(6deg) translateY(2px); }
+      100% { transform: rotate(0deg) translateY(0); }
+    }
+
+    @keyframes revealSlip {
+      0% {
+        opacity: 0;
+        transform: translateY(14px) scale(0.96);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    @keyframes fadeUp {
+      0% {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @media (max-width: 380px) {
+      .timer-grid {
+        gap: 6px;
+      }
+      .timer-unit {
+        padding: 9px 2px;
+      }
+      .hero h1 {
+        letter-spacing: 0.08em;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .omikuji-box-wrap.is-shaking .omikuji-box-svg,
+      .result-slip.is-visible,
+      .newyear-banner {
+        animation: none;
+      }
+      .draw-btn {
+        transition: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="pattern-bg" aria-hidden="true"></div>
+  <canvas id="particles" aria-hidden="true"></canvas>
+
+  <main class="container">
+    <header class="hero">
+      <div class="crest">令和九年・丁未</div>
+      <h1>迎春 2027</h1>
+      <p class="hero-sub">大晦日カウントダウン ＆ 新春おみくじ</p>
+    </header>
+
+    <!-- カウントダウンセクション -->
+    <section class="card countdown-card" aria-label="2027年へのカウントダウン">
+      <div id="countdown-view">
+        <div class="section-kicker">
+          <span class="dot" aria-hidden="true"></span>
+          <span>2027年まで あと</span>
+          <span class="dot" aria-hidden="true"></span>
+        </div>
+
+        <div class="timer-grid" role="timer" aria-live="off">
+          <div class="timer-unit">
+            <span class="timer-num" id="cd-days">00</span>
+            <span class="timer-label">日</span>
+          </div>
+          <div class="timer-unit">
+            <span class="timer-num" id="cd-hours">00</span>
+            <span class="timer-label">時間</span>
+          </div>
+          <div class="timer-unit">
+            <span class="timer-num" id="cd-minutes">00</span>
+            <span class="timer-label">分</span>
+          </div>
+          <div class="timer-unit">
+            <span class="timer-num" id="cd-seconds">00</span>
+            <span class="timer-label">秒</span>
+          </div>
+        </div>
+
+        <p class="now-clock" id="now-clock">現在時刻を読み込み中…</p>
+      </div>
+
+      <div id="newyear-banner" class="newyear-banner" aria-live="polite">
+        <span class="newyear-stamp">謹賀新年 2027</span>
+        <h2 class="newyear-title">明けまして<br>おめでとうございます</h2>
+        <p class="newyear-msg">実り豊かで穏やかな一年になりますように。</p>
+      </div>
+    </section>
+
+    <!-- 水引モチーフの区切り -->
+    <div class="mizuhiki-divider" aria-hidden="true">
+      <svg width="210" height="24" viewBox="0 0 210 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M4 12H86" stroke="url(#goldLine)" stroke-width="1.2"/>
+        <path d="M124 12H206" stroke="url(#goldLine)" stroke-width="1.2"/>
+        <path d="M88 12C93 4 102 4 105 12C108 20 117 20 122 12" stroke="#c53d2f" stroke-width="2" stroke-linecap="round"/>
+        <path d="M88 12C93 20 102 20 105 12C108 4 117 4 122 12" stroke="#e7cf8e" stroke-width="1.6" stroke-linecap="round"/>
+        <circle cx="105" cy="12" r="3" fill="#e7cf8e"/>
+        <defs>
+          <linearGradient id="goldLine" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#e7cf8e" stop-opacity="0"/>
+            <stop offset="50%" stop-color="#e7cf8e" stop-opacity="0.85"/>
+            <stop offset="100%" stop-color="#e7cf8e" stop-opacity="0"/>
+          </linearGradient>
+        </defs>
+      </svg>
+    </div>
+
+    <!-- おみくじセクション -->
+    <section class="card omikuji-card" aria-label="2027年のおみくじ">
+      <div class="omikuji-header">
+        <div class="hanko" aria-hidden="true">福</div>
+        <h2 class="omikuji-title">2027年 おみくじ</h2>
+        <p class="omikuji-lead">新しい一年の運勢を占ってみましょう</p>
+      </div>
+
+      <div class="shaker-stage">
+        <!-- おみくじ筒 -->
+        <div id="omikuji-box" class="omikuji-box-wrap">
+          <svg class="omikuji-box-svg" viewBox="0 0 90 116" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <!-- 飛び出す棒 -->
+            <rect x="42" y="4" width="6" height="24" rx="2" fill="#e7cf8e" stroke="#8c6a27" stroke-width="1.2"/>
+            <rect x="42" y="4" width="6" height="6" rx="1.5" fill="#b92b27"/>
+            <!-- 筒本体（六角木筒風） -->
+            <path d="M22 28L45 18L68 28V94L45 106L22 94V28Z" fill="url(#woodGrad)" stroke="#7a5425" stroke-width="1.8"/>
+            <path d="M45 18V106" stroke="#8c622c" stroke-width="1" stroke-opacity="0.45"/>
+            <path d="M22 28L45 37L68 28" stroke="#e7cf8e" stroke-width="1.4"/>
+            <!-- 金帯 -->
+            <path d="M22 36L45 45L68 36V42L45 51L22 42V36Z" fill="#c8a252" fill-opacity="0.85"/>
+            <path d="M22 84L45 93L68 84V90L45 99L22 90V84Z" fill="#c8a252" fill-opacity="0.85"/>
+            <!-- 中央の札 -->
+            <rect x="36" y="52" width="18" height="32" rx="2" fill="#faf6ed" stroke="#b92b27" stroke-width="1.2"/>
+            <text x="45" y="65" text-anchor="middle" fill="#231f1b" font-size="9.5" font-family="serif" font-weight="700">御</text>
+            <text x="45" y="77" text-anchor="middle" fill="#b92b27" font-size="9.5" font-family="serif" font-weight="700">籤</text>
+            <defs>
+              <linearGradient id="woodGrad" x1="22" y1="20" x2="68" y2="100" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#c99653"/>
+                <stop offset="50%" stop-color="#a67236"/>
+                <stop offset="100%" stop-color="#7c5021"/>
+              </linearGradient>
+            </defs>
+          </svg>
+          <p class="stage-hint" id="stage-hint">下のボタンを押しておみくじを引きます</p>
+        </div>
+
+        <!-- おみくじ結果 -->
+        <div id="result-slip" class="result-slip" aria-live="polite">
+          <p class="slip-label">二〇二七年 運勢</p>
+          <div class="fortune-badge">
+            <span id="fortune-text" class="fortune-text">大吉</span>
+          </div>
+          <div class="slip-rule" aria-hidden="true"></div>
+          <p id="fortune-message" class="fortune-message"></p>
+          <div class="fortune-meta">
+            <span>開運色<strong id="fortune-color"></strong></span>
+            <span>開運の鍵<strong id="fortune-key"></strong></span>
+          </div>
+        </div>
+      </div>
+
+      <button type="button" id="draw-btn" class="draw-btn">
+        <span id="draw-btn-label">おみくじを引く</span>
+      </button>
+      <p class="draw-count" id="draw-count" aria-live="polite"></p>
+    </section>
+
+    <footer class="footer">
+      良いお年をお迎えください — 2026 → 2027
+    </footer>
+  </main>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+      /* =========================================
+         1. 金箔・雪のパーティクル背景（軽量Canvas）
+         ========================================= */
+      const canvas = document.getElementById("particles");
+      const ctx = canvas.getContext("2d");
+      let width = 0;
+      let height = 0;
+      let particles = [];
+
+      function resizeCanvas() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        width = window.innerWidth;
+        height = window.innerHeight;
+        canvas.width = Math.floor(width * dpr);
+        canvas.height = Math.floor(height * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      function createParticle(randomY) {
+        const isGold = Math.random() < 0.65;
+        return {
+          x: Math.random() * width,
+          y: randomY ? Math.random() * height : -12,
+          size: isGold ? 1.8 + Math.random() * 2.8 : 1.5 + Math.random() * 2.2,
+          speedY: 0.25 + Math.random() * 0.55,
+          speedX: (Math.random() - 0.5) * 0.35,
+          alpha: 0.25 + Math.random() * 0.55,
+          rotation: Math.random() * Math.PI * 2,
+          rotSpeed: (Math.random() - 0.5) * 0.03,
+          isGold
+        };
+      }
+
+      function initParticles(count) {
+        particles = [];
+        for (let i = 0; i < count; i++) {
+          particles.push(createParticle(true));
+        }
+      }
+
+      function boostParticles() {
+        if (reduceMotion || !ctx) return;
+        for (let i = 0; i < 28; i++) {
+          const p = createParticle(false);
+          p.speedY *= 1.6;
+          p.isGold = true;
+          particles.push(p);
+        }
+      }
+
+      function animateParticles() {
+        ctx.clearRect(0, 0, width, height);
+        for (const p of particles) {
+          p.y += p.speedY;
+          p.x += p.speedX + Math.sin(p.y * 0.015) * 0.18;
+          p.rotation += p.rotSpeed;
+
+          if (p.y > height + 12) {
+            p.y = -12;
+            p.x = Math.random() * width;
+          }
+          if (p.x < -12) p.x = width + 12;
+          if (p.x > width + 12) p.x = -12;
+
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rotation);
+          ctx.globalAlpha = p.alpha;
+
+          if (p.isGold) {
+            ctx.fillStyle = "#e7cf8e";
+            ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.72);
+          } else {
+            ctx.fillStyle = "#fffaf0";
+            ctx.beginPath();
+            ctx.arc(0, 0, p.size * 0.55, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.restore();
+        }
+        requestAnimationFrame(animateParticles);
+      }
+
+      if (!reduceMotion && ctx) {
+        resizeCanvas();
+        const count = Math.min(42, Math.max(20, Math.floor(width / 26)));
+        initParticles(count);
+        window.addEventListener("resize", resizeCanvas, { passive: true });
+        requestAnimationFrame(animateParticles);
+      }
+
+      /* =========================================
+         2. カウントダウンタイマー（2027年1月1日 00:00:00）
+         ========================================= */
+      const TARGET_TIME = new Date(2027, 0, 1, 0, 0, 0, 0).getTime();
+
+      const elDays = document.getElementById("cd-days");
+      const elHours = document.getElementById("cd-hours");
+      const elMinutes = document.getElementById("cd-minutes");
+      const elSeconds = document.getElementById("cd-seconds");
+      const elNowClock = document.getElementById("now-clock");
+      const elCountdownView = document.getElementById("countdown-view");
+      const elNewYearBanner = document.getElementById("newyear-banner");
+
+      let celebrated = false;
+
+      function pad2(num) {
+        return String(num).padStart(2, "0");
+      }
+
+      function updateCountdown() {
+        const now = new Date();
+        const diff = TARGET_TIME - now.getTime();
+
+        if (diff <= 0) {
+          elCountdownView.style.display = "none";
+          elNewYearBanner.classList.add("is-active");
+          if (!celebrated) {
+            celebrated = true;
+            boostParticles();
+          }
+          return;
+        }
+
+        const totalSeconds = Math.floor(diff / 1000);
+        const days = Math.floor(totalSeconds / 86400);
+        const hours = Math.floor((totalSeconds % 86400) / 3600);
+        const minutes = Math.floor((totalSeconds % 3600) / 60);
+        const seconds = totalSeconds % 60;
+
+        elDays.textContent = pad2(days);
+        elHours.textContent = pad2(hours);
+        elMinutes.textContent = pad2(minutes);
+        elSeconds.textContent = pad2(seconds);
+
+        const y = now.getFullYear();
+        const m = now.getMonth() + 1;
+        const d = now.getDate();
+        const hh = pad2(now.getHours());
+        const mm = pad2(now.getMinutes());
+        const ss = pad2(now.getSeconds());
+        elNowClock.textContent = `現在 ${y}年${m}月${d}日 ${hh}:${mm}:${ss}`;
+      }
+
+      updateCountdown();
+      setInterval(updateCountdown, 250);
+
+      /* =========================================
+         3. 2027年 おみくじ
+         ========================================= */
+      const FORTUNES = [
+        {
+          rank: "daikichi",
+          label: "大吉",
+          weight: 18,
+          messages: [
+            "追い風が吹く一年。迷わず一歩踏み出せば、思いがけない吉報が舞い込みます。",
+            "これまでの努力が大きく花開く年。周囲への感謝を忘れずにいるとさらに運気上昇。",
+            "新しい挑戦に最良の年。直感を信じて動くことで、素敵なご縁に恵まれます。",
+            "晴れやかな光に包まれる一年。笑顔が幸運を呼び寄せる一番の鍵になります。"
+          ],
+          colors: ["黄金色", "朱色", "紅梅色"],
+          keys: ["早起き", "新しい手帳", "感謝の一言"]
+        },
+        {
+          rank: "chukichi",
+          label: "中吉",
+          weight: 26,
+          messages: [
+            "穏やかな追い風に恵まれる年。コツコツ積み上げたことが確かな成果につながります。",
+            "人とのつながりが運を運んでくれます。久しぶりの連絡に幸運の種がありそう。",
+            "焦らず丁寧に取り組むほど評価が高まる一年。自分のペースを大切に。",
+            "春の訪れとともに運気がぐんと上向きに。学び直しや趣味の充実に最適です。"
+          ],
+          colors: ["茜色", "萌黄色", "生成り色"],
+          keys: ["温かいお茶", "整理整頓", "小さなご褒美"]
+        },
+        {
+          rank: "kichi",
+          label: "吉",
+          weight: 26,
+          messages: [
+            "安定した穏やかな一年。日々の小さな幸せに気づくほど心が豊かになります。",
+            "誠実な振る舞いが信頼を育む年。約束を大切にすると良い流れが訪れます。",
+            "バランスの良い運気。仕事や学びと休息のメリハリをつけると充実感が増します。",
+            "身近なところにヒントが隠れています。いつもの景色を少し違う目線で眺めてみて。"
+          ],
+          colors: ["山吹色", "浅葱色", "桜色"],
+          keys: ["散歩", "深呼吸", "お気に入りの文具"]
+        },
+        {
+          rank: "shokichi",
+          label: "小吉",
+          weight: 18,
+          messages: [
+            "小さな喜びが積み重なる年。急がず土台を固めることで、後半に大きく伸びます。",
+            "控えめな一歩が確かな前進に。無理をせず、できることから始めて吉。",
+            "静かに力を蓄える好機。本を読んだり技を磨いたりすると未来の財産になります。",
+            "丁寧な暮らしが運気を整えてくれます。まずは身の回りを整えることから。"
+          ],
+          colors: ["松葉色", "藤色", "白練"],
+          keys: ["読書", "丁寧な挨拶", "十分な睡眠"]
+        },
+        {
+          rank: "suekichi",
+          label: "末吉",
+          weight: 12,
+          messages: [
+            "これから運気がじっくり上がっていく伸びしろの年。焦らず育てれば大輪が咲きます。",
+            "今は準備の季節。じっくり見極めて動くことで、秋から冬にかけて嬉しい実りが訪れます。",
+            "遠回りに見える道こそ、大切な経験をもたらしてくれます。一歩一歩を楽しんで。",
+            "「末広がり」の吉兆。小さな工夫を続けることで、年末には大きな達成感が待っています。"
+          ],
+          colors: ["藍色", "白銀色", "若草色"],
+          keys: ["メモ習慣", "温かい食事", "柔軟な発想"]
+        }
+      ];
+
+      const totalWeight = FORTUNES.reduce((sum, item) => sum + item.weight, 0);
+
+      function pickWeightedFortune() {
+        let r = Math.random() * totalWeight;
+        for (const item of FORTUNES) {
+          r -= item.weight;
+          if (r <= 0) return item;
+        }
+        return FORTUNES[0];
+      }
+
+      function pickRandom(list) {
+        return list[Math.floor(Math.random() * list.length)];
+      }
+
+      const elBox = document.getElementById("omikuji-box");
+      const elHint = document.getElementById("stage-hint");
+      const elSlip = document.getElementById("result-slip");
+      const elFortuneText = document.getElementById("fortune-text");
+      const elFortuneMsg = document.getElementById("fortune-message");
+      const elFortuneColor = document.getElementById("fortune-color");
+      const elFortuneKey = document.getElementById("fortune-key");
+      const elDrawBtn = document.getElementById("draw-btn");
+      const elDrawBtnLabel = document.getElementById("draw-btn-label");
+      const elDrawCount = document.getElementById("draw-count");
+
+      let isDrawing = false;
+      let drawCount = 0;
+      let lastMessage = "";
+
+      function drawOmikuji() {
+        if (isDrawing) return;
+        isDrawing = true;
+        elDrawBtn.disabled = true;
+
+        // 結果を一時的に隠しておみくじ筒を振る
+        elSlip.classList.remove("is-visible");
+        elBox.style.display = "flex";
+        elHint.textContent = "シャカシャカ… 運勢を占っています";
+
+        // アニメーション再トリガー
+        elBox.classList.remove("is-shaking");
+        void elBox.offsetWidth;
+        elBox.classList.add("is-shaking");
+
+        const delay = reduceMotion ? 120 : 680;
+
+        setTimeout(() => {
+          const picked = pickWeightedFortune();
+          let message = pickRandom(picked.messages);
+          if (picked.messages.length > 1 && message === lastMessage) {
+            message = pickRandom(picked.messages.filter((m) => m !== lastMessage));
+          }
+          lastMessage = message;
+
+          elSlip.dataset.rank = picked.rank;
+          elFortuneText.textContent = picked.label;
+          elFortuneMsg.textContent = message;
+          elFortuneColor.textContent = pickRandom(picked.colors);
+          elFortuneKey.textContent = pickRandom(picked.keys);
+
+          elBox.classList.remove("is-shaking");
+          elBox.style.display = "none";
+
+          elSlip.classList.remove("is-visible");
+          void elSlip.offsetWidth;
+          elSlip.classList.add("is-visible");
+
+          drawCount += 1;
+          elDrawBtnLabel.textContent = "もう一度引く";
+          elDrawCount.textContent = drawCount === 1
+            ? "2027年の初運勢が出ました"
+            : `これまで ${drawCount} 回引きました`;
+
+          elDrawBtn.disabled = false;
+          isDrawing = false;
+        }, delay);
+      }
+
+      elDrawBtn.addEventListener("click", drawOmikuji);
+    })();
+  </script>
+</body>
+</html>
